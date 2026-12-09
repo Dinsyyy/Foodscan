@@ -29,9 +29,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -47,12 +46,12 @@ import com.dinsy.foodscan.ui.theme.FoodScanTheme
 @Composable
 fun FoodScanCard(
     modifier: Modifier = Modifier,
-    shapeRadius: Dp = 20.dp,
+    shapeRadius: Dp = 14.dp,
     backgroundColor: Color = FoodScanTheme.colors.surface,
     borderColor: Color = FoodScanTheme.colors.border,
     borderWidth: Dp = 1.dp,
     onClick: (() -> Unit)? = null,
-    contentPadding: PaddingValues = PaddingValues(20.dp),
+    contentPadding: PaddingValues = PaddingValues(16.dp),
     content: @Composable () -> Unit,
 ) {
     val shape = RoundedCornerShape(shapeRadius)
@@ -62,12 +61,6 @@ fun FoodScanCard(
 
     Box(
         modifier = modifier
-            .shadow(
-                elevation = if (FoodScanTheme.colors.isDark) 0.dp else 6.dp,
-                shape = shape,
-                spotColor = Color(0xFF1B1F1A).copy(alpha = 0.05f),
-                ambientColor = Color(0xFF1B1F1A).copy(alpha = 0.03f)
-            )
             .clip(shape)
             .background(backgroundColor)
             .border(borderWidth, borderColor, shape)
@@ -125,26 +118,20 @@ fun FoodScanButton(
     isSecondary: Boolean = false,
 ) {
     val colors = FoodScanTheme.colors
-    val bgModifier = if (isSecondary) {
-        Modifier
-            .background(colors.surfaceVariant)
-            .border(1.dp, colors.border, RoundedCornerShape(16.dp))
-    } else {
-        Modifier.background(
-            brush = Brush.horizontalGradient(
-                colors = listOf(colors.primary, colors.primaryDark)
-            )
-        )
-    }
-
     val contentColor = if (isSecondary) colors.textPrimary else MaterialTheme.colorScheme.onPrimary
+    val bgModifier = if (isSecondary) {
+        Modifier.border(1.dp, colors.border, RoundedCornerShape(12.dp))
+    } else {
+        Modifier.background(colors.primary)
+    }
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(12.dp))
             .then(bgModifier)
+            .alpha(if (enabled) 1f else 0.4f)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(horizontal = 18.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(
@@ -180,10 +167,10 @@ fun FoodScanIconButton(
 ) {
     Box(
         modifier = modifier
-            .size(44.dp)
-            .clip(CircleShape)
+            .size(40.dp)
+            .clip(RoundedCornerShape(12.dp))
             .background(backgroundColor)
-            .border(1.dp, FoodScanTheme.colors.border, CircleShape)
+            .border(1.dp, FoodScanTheme.colors.border, RoundedCornerShape(12.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -191,7 +178,7 @@ fun FoodScanIconButton(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = tint,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(19.dp)
         )
     }
 }
@@ -292,11 +279,11 @@ fun FoodScanBottomBar(
     onItemSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (items.size < 5) return
+    if (items.size < 3) return
     val colors = FoodScanTheme.colors
-    val shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
-    val leftIndices = listOf(1, 2)
-    val rightIndices = listOf(3, 4)
+    val shape = RoundedCornerShape(0.dp)
+    val leftIndex = 1
+    val rightIndex = 2
 
     Box(
         modifier = modifier
@@ -306,50 +293,30 @@ fun FoodScanBottomBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .shadow(
-                    elevation = if (colors.isDark) 0.dp else 14.dp,
-                    shape = shape,
-                    spotColor = Color(0xFF1B1F1A).copy(alpha = 0.10f),
-                    ambientColor = Color(0xFF1B1F1A).copy(alpha = 0.04f)
-                )
                 .clip(shape)
                 .background(colors.surface)
                 .border(1.dp, colors.border, shape)
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+                .padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
+            SideTab(
+                item = items[leftIndex],
+                selected = selectedIndex == leftIndex,
+                onClick = { onItemSelected(leftIndex) },
                 modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                leftIndices.forEach { index ->
-                    SideTab(
-                        item = items[index],
-                        selected = selectedIndex == index,
-                        onClick = { onItemSelected(index) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
+            )
             ScanTab(
                 item = items[0],
                 selected = selectedIndex == 0,
                 onClick = { onItemSelected(0) },
-                modifier = Modifier.width(96.dp),
+                modifier = Modifier.width(108.dp),
             )
-            Row(
+            SideTab(
+                item = items[rightIndex],
+                selected = selectedIndex == rightIndex,
+                onClick = { onItemSelected(rightIndex) },
                 modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                rightIndices.forEach { index ->
-                    SideTab(
-                        item = items[index],
-                        selected = selectedIndex == index,
-                        onClick = { onItemSelected(index) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
+            )
         }
     }
 }
@@ -412,24 +379,11 @@ private fun ScanTab(
     ) {
         Box(
             modifier = Modifier
-                .size(56.dp)
-                .shadow(
-                    elevation = if (colors.isDark) 0.dp else 10.dp,
-                    shape = CircleShape,
-                    spotColor = colors.primary.copy(alpha = 0.35f),
-                )
+                .size(52.dp)
                 .clip(CircleShape)
-                .background(
-                    brush = Brush.linearGradient(
-                        colors = if (selected) {
-                            listOf(colors.primary, colors.primaryDark)
-                        } else {
-                            listOf(colors.primaryLight, colors.primary)
-                        }
-                    )
-                )
+                .background(colors.primary)
                 .border(
-                    width = if (selected) 2.dp else 0.dp,
+                    width = if (selected) 3.dp else 0.dp,
                     color = if (selected) colors.primaryContainer else Color.Transparent,
                     shape = CircleShape,
                 ),
@@ -439,7 +393,7 @@ private fun ScanTab(
                 imageVector = item.icon,
                 contentDescription = item.label,
                 tint = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(26.dp)
+                modifier = Modifier.size(24.dp)
             )
         }
         Text(

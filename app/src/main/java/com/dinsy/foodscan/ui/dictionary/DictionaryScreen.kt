@@ -10,19 +10,20 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,22 +60,6 @@ internal fun filterDictionary(
             entry.aliases.any { it.lowercase().contains(q) }
         categoryMatch && queryMatch
     }
-}
-
-private fun allergenEmoji(id: String): String = when (id) {
-    "milk" -> "🥛"
-    "egg" -> "🥚"
-    "gluten" -> "🌾"
-    "peanut" -> "🥜"
-    "soy" -> "🫘"
-    "seafood" -> "🦐"
-    "treenut" -> "🌰"
-    "sesame" -> "🌿"
-    "sulfite" -> "🧪"
-    "celery" -> "🥬"
-    "mustard" -> "🌱"
-    "lupin" -> "🫛"
-    else -> "⚠️"
 }
 
 private fun MatchCategory.label(): String = when (this) {
@@ -117,7 +102,7 @@ fun DictionaryScreen(modifier: Modifier = Modifier) {
     ) {
         FoodScanHeader(
             title = "Kamus",
-            subtitle = "$allergenCount alergen · $additiveCount aditif · $hazardousCount berisiko",
+            subtitle = "Cari bahan, aditif, dan kode E",
         )
 
         OutlinedTextField(
@@ -125,7 +110,14 @@ fun DictionaryScreen(modifier: Modifier = Modifier) {
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = colors.primary,
+                unfocusedBorderColor = colors.border,
+                focusedContainerColor = colors.surface,
+                unfocusedContainerColor = colors.surface,
+                cursorColor = colors.primary,
+            ),
             placeholder = {
                 Text(
                     text = "Cari bahan, E-number, atau alias",
@@ -140,31 +132,38 @@ fun DictionaryScreen(modifier: Modifier = Modifier) {
                     tint = colors.textMuted,
                 )
             },
+            trailingIcon = if (query.isNotEmpty()) {
+                {
+                    Icon(
+                        imageVector = Icons.Filled.Close,
+                        contentDescription = "Hapus pencarian",
+                        tint = colors.textMuted,
+                        modifier = Modifier.clickable { query = "" },
+                    )
+                }
+            } else null,
         )
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            StatTile(
+            StatItem(
                 value = allergenCount.toString(),
                 label = "Alergen",
                 accent = colors.allergen,
-                background = colors.allergenBg,
                 modifier = Modifier.weight(1f),
             )
-            StatTile(
+            StatItem(
                 value = additiveCount.toString(),
                 label = "Aditif",
                 accent = colors.additive,
-                background = colors.additiveBg,
                 modifier = Modifier.weight(1f),
             )
-            StatTile(
+            StatItem(
                 value = hazardousCount.toString(),
                 label = "Berisiko",
                 accent = colors.hazardous,
-                background = colors.hazardousBg,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -228,33 +227,27 @@ fun DictionaryScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun StatTile(
+private fun StatItem(
     value: String,
     label: String,
     accent: Color,
-    background: Color,
     modifier: Modifier = Modifier,
 ) {
     val colors = FoodScanTheme.colors
-    FoodScanCard(
+    Column(
         modifier = modifier,
-        backgroundColor = background,
-        borderColor = accent.copy(alpha = 0.22f),
-        shapeRadius = 16.dp,
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.headlineMedium,
-                color = accent,
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.textSecondary,
-            )
-        }
+        Text(
+            text = value,
+            style = MaterialTheme.typography.headlineMedium,
+            color = accent,
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.textSecondary,
+        )
     }
 }
 
@@ -268,15 +261,15 @@ private fun FilterPill(
     val colors = FoodScanTheme.colors
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(999.dp))
-            .background(if (selected) colors.primary else colors.surfaceVariant)
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (selected) colors.primary else colors.surface)
             .border(
                 1.dp,
                 if (selected) colors.primary else colors.border,
-                RoundedCornerShape(999.dp),
+                RoundedCornerShape(10.dp),
             )
             .clickable(onClick = onClick)
-            .padding(vertical = 9.dp),
+            .padding(vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -301,11 +294,6 @@ private fun DictionaryCard(entry: DictionaryEntry) {
         MatchCategory.ADDITIVE -> colors.additiveBg
         MatchCategory.HAZARDOUS -> colors.hazardousBg
     }
-    val icon = when (entry.category) {
-        MatchCategory.ALLERGEN -> allergenEmoji(entry.id)
-        MatchCategory.ADDITIVE -> "E"
-        MatchCategory.HAZARDOUS -> "⚠️"
-    }
     val detail = buildList {
         entry.code?.let { add(it) }
         if (entry.aliases.isNotEmpty()) add(entry.aliases.take(3).joinToString(", "))
@@ -313,7 +301,7 @@ private fun DictionaryCard(entry: DictionaryEntry) {
 
     FoodScanCard(
         modifier = Modifier.fillMaxWidth(),
-        shapeRadius = 16.dp,
+        shapeRadius = 12.dp,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp),
     ) {
         Row(
@@ -322,17 +310,11 @@ private fun DictionaryCard(entry: DictionaryEntry) {
         ) {
             Box(
                 modifier = Modifier
-                    .size(42.dp)
-                    .clip(CircleShape)
-                    .background(background),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = icon,
-                    style = MaterialTheme.typography.titleLarge,
-                    color = accent,
-                )
-            }
+                    .width(3.dp)
+                    .height(38.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(accent),
+            )
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Row(

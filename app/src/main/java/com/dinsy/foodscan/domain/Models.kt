@@ -30,11 +30,3 @@ data class ScanResult(
     val hasWarning: Boolean
         get() = matches.any { it.category == MatchCategory.HAZARDOUS || it.isPersonal || it.category == MatchCategory.ADDITIVE }
 }
-
-data class DeviceOrientation(
-    val pitch: Float = 0f,
-    val roll: Float = 0f,
-) {
-    val isLevel: Boolean
-        get() = kotlin.math.abs(pitch) <= 5f && kotlin.math.abs(roll) <= 5f
-}

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -40,22 +41,6 @@ import com.dinsy.foodscan.ui.components.FoodScanCard
 import com.dinsy.foodscan.ui.components.FoodScanHeader
 import com.dinsy.foodscan.ui.theme.FoodScanTheme
 
-private fun allergenEmoji(id: String): String = when (id) {
-    "milk" -> "🥛"
-    "egg" -> "🥚"
-    "gluten" -> "🌾"
-    "peanut" -> "🥜"
-    "soy" -> "🫘"
-    "seafood" -> "🦐"
-    "treenut" -> "🌰"
-    "sesame" -> "🌿"
-    "sulfite" -> "🧪"
-    "celery" -> "🥬"
-    "mustard" -> "🌱"
-    "lupin" -> "🫛"
-    else -> "⚠️"
-}
-
 private fun allergenSubtext(id: String): String = when (id) {
     "milk" -> "Kasein, whey, laktosa"
     "egg" -> "Putih, kuning, albumin"
@@ -75,6 +60,7 @@ private fun allergenSubtext(id: String): String = when (id) {
 @Composable
 fun ProfileScreen(
     profile: AllergyProfile,
+    onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val colors = FoodScanTheme.colors
@@ -86,62 +72,45 @@ fun ProfileScreen(
             .fillMaxSize()
             .background(colors.background)
             .statusBarsPadding()
+            .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         FoodScanHeader(
             title = "Profil",
-            subtitle = "Pilih alergen yang ingin dipantau"
+            subtitle = "Pilih alergen yang ingin dipantau",
+            onBack = onBack,
         )
 
         FoodScanCard(
             modifier = Modifier.fillMaxWidth(),
             backgroundColor = colors.primaryContainer,
             borderColor = colors.safeBorder,
-            shapeRadius = 24.dp,
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp)
+            shapeRadius = 14.dp,
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = selectedCount.toString(),
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = colors.primary,
-                    )
-                    Text(
-                        text = if (selectedCount == 0) {
-                            "Belum ada alergen dipantau"
-                        } else {
-                            "alergen dipantau dari profilmu"
-                        },
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = colors.textPrimary,
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "Bahan yang dipilih akan diberi peringatan prioritas saat terdeteksi.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.textSecondary,
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(colors.surface),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = if (selectedCount == 0) "🛡️" else "✓",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = colors.primary,
-                    )
-                }
+            Column {
+                Text(
+                    text = selectedCount.toString(),
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = colors.primary,
+                )
+                Text(
+                    text = if (selectedCount == 0) {
+                        "Belum ada alergen dipantau"
+                    } else {
+                        "alergen dipantau dari profilmu"
+                    },
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = colors.textPrimary,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Bahan yang dipilih akan diberi peringatan prioritas saat terdeteksi.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                )
             }
         }
 
@@ -208,9 +177,9 @@ private fun AllergenTile(
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(cardBg)
-            .border(if (selected) 1.5.dp else 1.dp, cardBorder, RoundedCornerShape(18.dp))
+            .border(if (selected) 1.5.dp else 1.dp, cardBorder, RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
             .padding(14.dp)
     ) {
@@ -221,12 +190,17 @@ private fun AllergenTile(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = allergenEmoji(id),
-                    style = MaterialTheme.typography.headlineMedium,
+                    text = name,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = colors.textPrimary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
+                Spacer(modifier = Modifier.width(8.dp))
                 Box(
                     modifier = Modifier
-                        .size(22.dp)
+                        .size(20.dp)
                         .clip(CircleShape)
                         .background(if (selected) colors.primary else Color.Transparent)
                         .border(
@@ -241,18 +215,11 @@ private fun AllergenTile(
                             imageVector = Icons.Filled.Check,
                             contentDescription = "Terpilih",
                             tint = Color.White,
-                            modifier = Modifier.size(14.dp)
+                            modifier = Modifier.size(13.dp)
                         )
                     }
                 }
             }
-            Text(
-                text = name,
-                style = MaterialTheme.typography.titleLarge,
-                color = colors.textPrimary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
             Text(
                 text = allergenSubtext(id),
                 style = MaterialTheme.typography.bodySmall,

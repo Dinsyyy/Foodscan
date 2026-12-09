@@ -21,6 +21,13 @@ data class OffProduct(
     val novaGroup: Int?,
 )
 
+sealed interface OffLookup {
+    data class Found(val product: OffProduct) : OffLookup
+    data object NotFound : OffLookup
+    data object NetworkError : OffLookup
+    data object ServerError : OffLookup
+}
+
 object OpenFoodFacts {
     private const val USER_AGENT = "FoodScan/1.0 (fudintoto@gmail.com)"
     private const val MAX_CACHE_AGE_MS = 30L * 24 * 60 * 60 * 1000
@@ -28,20 +35,23 @@ object OpenFoodFacts {
         "code,product_name,product_name_id,brands,ingredients_text,ingredients_text_id," +
             "ingredients_text_en,allergens_tags,additives_tags,nutriscore_grade,nova_group"
 
-    private val cache = HashMap<String, OffProduct?>()
+    private val cache = HashMap<String, OffProduct>()
     private var database: ScanDatabase? = null
 
     fun init(context: Context) {
         database = ScanDatabase.get(context)
     }
 
-    suspend fun fetch(barcode: String): OffProduct? = withContext(Dispatchers.IO) {
+    suspend fun fetch(barcode: String): OffLookup = withContext(Dispatchers.IO) {
         val code = barcode.filter { it.isDigit() }
-        if (code.isEmpty()) return@withContext null
-        if (cache.containsKey(code)) return@withContext cache[code]
+        if (code.isEmpty()) return@withContext OffLookup.NotFound
+        cache[code]?.let { return@withContext OffLookup.Found(it) }
 
         database?.loadOffProduct(code, MAX_CACHE_AGE_MS)?.let { body ->
-            return@withContext parse(code, body)?.also { cache[code] = it }
+            parse(code, body)?.let { product ->
+                cache[code] = product
+                return@withContext OffLookup.Found(product)
+            }
         }
 
         val url = URL("https://world.openfoodfacts.org/api/v2/product/$code.json?fields=$FIELDS")
@@ -52,15 +62,21 @@ object OpenFoodFacts {
             connection.setRequestProperty("Accept", "application/json")
             connection.connectTimeout = 8_000
             connection.readTimeout = 8_000
-            if (connection.responseCode !in 200..299) return@withContext null
+            val response = connection.responseCode
+            if (response == HttpURLConnection.HTTP_NOT_FOUND) {
+                return@withContext OffLookup.NotFound
+            }
+            if (response !in 200..299) {
+                return@withContext OffLookup.ServerError
+            }
 
             val body = connection.inputStream.bufferedReader().use { it.readText() }
-            parse(code, body)?.also {
-                cache[code] = it
-                database?.saveOffProduct(code, body)
-            }
+            val product = parse(code, body) ?: return@withContext OffLookup.NotFound
+            cache[code] = product
+            database?.saveOffProduct(code, body)
+            OffLookup.Found(product)
         } catch (_: Throwable) {
-            null
+            OffLookup.NetworkError
         } finally {
             connection.disconnect()
         }

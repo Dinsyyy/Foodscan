@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -19,9 +20,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.activity.compose.BackHandler
 import com.dinsy.foodscan.data.AllergyProfile
 import com.dinsy.foodscan.data.ScanHistory
 import com.dinsy.foodscan.domain.ScanResult
@@ -71,11 +75,15 @@ fun HistoryScreen(
     profile: AllergyProfile,
     onStartScan: () -> Unit,
     onImmersiveChange: (Boolean) -> Unit,
+    onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val colors = FoodScanTheme.colors
     var selected by remember { mutableStateOf<ScanResult?>(null) }
+    var showClearDialog by remember { mutableStateOf(false) }
     val current = selected
+
+    BackHandler(enabled = current != null) { selected = null }
 
     LaunchedEffect(current != null) {
         onImmersiveChange(current != null)
@@ -95,17 +103,19 @@ fun HistoryScreen(
             .fillMaxSize()
             .background(colors.background)
             .statusBarsPadding()
+            .navigationBarsPadding()
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         FoodScanHeader(
             title = "Riwayat",
             subtitle = if (history.items.isEmpty()) "Belum ada rekaman" else "${history.items.size} pindaian tersimpan",
+            onBack = onBack,
             action = {
                 if (history.items.isNotEmpty()) {
                     FoodScanButton(
                         text = "Hapus",
-                        onClick = { history.clear() },
+                        onClick = { showClearDialog = true },
                         isSecondary = true
                     )
                 }
@@ -185,6 +195,29 @@ fun HistoryScreen(
                 item { Spacer(modifier = Modifier.height(8.dp)) }
             }
         }
+    }
+
+    if (showClearDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearDialog = false },
+            title = { Text("Hapus semua riwayat?") },
+            text = { Text("${history.items.size} pindaian akan dihapus permanen dari perangkat.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        history.clear()
+                        showClearDialog = false
+                    }
+                ) {
+                    Text("Hapus", color = colors.allergen)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearDialog = false }) {
+                    Text("Batal")
+                }
+            },
+        )
     }
 }
 

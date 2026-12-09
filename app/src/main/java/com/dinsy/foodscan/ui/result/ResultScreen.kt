@@ -191,28 +191,28 @@ fun ResultScreen(
                 colors.allergen,
                 colors.allergenBg,
                 colors.allergenBorder,
-                "⚠️ Mengandung Alergen Profil Anda!",
+                "Mengandung alergen profil Anda",
                 "Produk ini terdeteksi mengandung bahan yang tercantum dalam profil alergi yang Anda aktifkan."
             )
             hasHazardous -> Tuple5(
                 colors.hazardous,
                 colors.hazardousBg,
                 colors.hazardousBorder,
-                "⚠️ Terdeteksi Bahan Berisiko!",
+                "Terdeteksi bahan berisiko",
                 "Ditemukan zat atau bahan kimia yang memerlukan perhatian khusus atau pengawasan konsumsi."
             )
             hasAdditive -> Tuple5(
                 colors.additive,
                 colors.additiveBg,
                 colors.additiveBorder,
-                "ℹ️ Mengandung Bahan Aditif",
+                "Mengandung bahan aditif",
                 "Ditemukan aditif pangan (pengawet/pewarna/penguat rasa). Periksa daftar di bawah."
             )
             else -> Tuple5(
                 colors.safe,
                 colors.safeBg,
                 colors.safeBorder,
-                "✓ Aman dari Alergen Profil Anda",
+                "Tidak ada peringatan",
                 "Berdasarkan label yang terbaca, tidak ditemukan alergen atau zat berisiko dari kamus."
             )
         }
@@ -244,7 +244,7 @@ fun ResultScreen(
                     style = MaterialTheme.typography.bodyLarge,
                     color = colors.textPrimary,
                 )
-                if (!result.hasIngredients && result.matches.isEmpty() && onScanAgain != null) {
+                if (!result.hasIngredients && onScanAgain != null) {
                     Spacer(modifier = Modifier.height(4.dp))
                     FoodScanButton(
                         text = "Pindai Label Kemasan",

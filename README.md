@@ -14,6 +14,8 @@ Hasil scan menyorot bahan yang perlu diwaspadai, memberi tingkat risiko, dan dis
 - Daftar bahan mencurigakan bertanda: alergen, aditif, zat berisiko, plus peringatan personal dari profil alergi pengguna.
 - Scan barcode → data produk & komposisi dari Open Food Facts (Nutri-Score, NOVA).
 - Riwayat scan lokal, kamus bahan, pengaturan tema (system/light/dark).
+- Splash screen bermerek dan ikon aplikasi dari logo FoodScan.
+- Panduan penggunaan tersedia di Setelan dan sebagai dokumen markdown.
 
 ## Teknologi
 
@@ -62,4 +64,5 @@ File `local.properties` berisi path SDK lokal dan tidak ikut di-commit — Andro
 
 ## Dokumentasi rencana
 
-Lihat [RENCANA-APLIKASI-PEMAINDAI-KOMPOSISI.md](RENCANA-APLIKASI-PEMAINDAI-KOMPOSISI.md) untuk latar belakang, batasan, dan rencana fitur lengkap.
+- [Panduan penggunaan](docs/PANDUAN-PENGGUNAAN.md)
+- [Rencana aplikasi](RENCANA-APLIKASI-PEMAINDAI-KOMPOSISI.md) — latar belakang, batasan, dan rencana fitur lengkap.
