@@ -21,6 +21,9 @@ android {
 
     buildTypes {
         release {
+            // ponytail: demo builds share the debug key so the APK installs
+            // straight from GitHub. Swap in a real keystore before Play Store.
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
